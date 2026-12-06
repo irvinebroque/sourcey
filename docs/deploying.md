@@ -15,7 +15,7 @@ npx sourcey build -o dist
 | --- | --- |
 | `siteUrl` | The public origin, such as `https://docs.example.com`. Canonical URLs, language alternates, social cards and `sitemap.xml` need it; without it the build writes no sitemap and says so |
 | `baseUrl` | The path the site is served beneath, such as `/docs`, when it is not the origin's root. Every page links its styles, scripts and other pages from it, so a site built for the root does not work moved beneath a path |
-| `prettyUrls` | How pages are written and linked: `false` writes and links `guide.html`; `"slash"` writes `guide/index.html` and links `/guide/`, which every host serves; `"strip"` writes `guide.html` and links `/guide`, for hosts that serve a page without its extension, as Cloudflare Pages, Netlify and GitHub Pages do, and Vercel does with `cleanUrls: true` |
+| `prettyUrls` | How pages are written and linked: `false` writes and links `guide.html`; `"slash"` writes `guide/index.html` and links `/guide/`, which every host serves; `"strip"` writes `guide.html` and links `/guide`, for hosts that serve a page without its extension, as Cloudflare Workers, Cloudflare Pages, Netlify and GitHub Pages do, and Vercel does with `cleanUrls: true` |
 
 ## GitHub Pages
 
@@ -56,6 +56,73 @@ jobs:
 
 Set the repository's Pages source to GitHub Actions. A project site is served beneath the repository's name, so set `baseUrl: "/<repository>"` unless it has a domain of its own.
 
+## Cloudflare Workers
+
+Deploy the built `dist/` folder as [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/) using the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf`, or run it with `npx cf`).
+
+Build the site first so `cf` detects `dist/`, then initialize and deploy:
+
+```bash
+npx sourcey build
+cf init .
+cf dev       # preview dist/ locally, including _redirects
+cf deploy
+```
+
+`cf init .` detects the `dist/` output directory, adds `cf` as a dev dependency, and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) along with a `deploy` script in `package.json`. Because `cf deploy` uploads the existing `dist/` folder without running Sourcey, run `npx sourcey build` before each deploy (or set `"deploy": "sourcey build && cf deploy"` in `package.json`).
+
+You can also deploy the built folder directly without running `cf init .`:
+
+```bash
+npx sourcey build
+cf deploy ./dist
+```
+
+To serve Sourcey's `404.html` with a `404` status for missing routes, set `assets.notFoundHandling` in `cloudflare.config.ts` (applied by both `cf deploy` and `cf deploy ./dist`):
+
+```ts title="cloudflare.config.ts"
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "docs",
+    compatibilityDate: "2026-04-01",
+    assets: {
+      notFoundHandling: "404-page",
+    },
+  },
+});
+```
+
+### Git and CI
+
+Connect your repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) in the Cloudflare dashboard to build and deploy on every push with branch preview URLs. Set the build command to `npx sourcey build` and the deploy command to `npx cf deploy ./dist` (or `npx cf deploy` with `cloudflare.config.ts` committed).
+
+To deploy from GitHub Actions instead, install `cf` as a dev dependency (added by `cf init .`) and store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets (see [`cf` in CI](https://developers.cloudflare.com/cf/ci/)):
+
+```yaml
+name: Docs
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx sourcey build -o dist
+      - run: npx cf deploy ./dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+```
+
 ## Other hosts
 
 :::code-group
@@ -85,7 +152,7 @@ On S3 or any other static file server, upload the folder; with CloudFront or a s
 
 ## Redirects and headers
 
-The [redirects](./configuration.md#redirects) a site declares are written twice: as an HTML page at each old address, which works on any host, and as `_redirects`, which Netlify and Cloudflare Pages read to answer with the redirect itself.
+The [redirects](./configuration.md#redirects) a site declares are written twice: as an HTML page at each old address, which works on any host, and as `_redirects`, which Cloudflare Workers, Cloudflare Pages and Netlify read to answer with the redirect itself.
 
 Markdown copies and discovery files need their own content types, such as `text/markdown` for a page's Markdown. `response-headers.json` lists the headers each needs by its public path, for a host or deployment step to apply; Sourcey's dev servers apply them already. See [Readable reference and discovery](./machine-readable.md).
 
