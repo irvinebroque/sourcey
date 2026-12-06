@@ -161,7 +161,8 @@ The full review procedure, with what to capture and measure: [references/design-
 
 - Keep source and output apart: authored pages, config and assets are committed; the built site (`dist`) is not. Gitignore it.
 - CI or the host runs `npx sourcey build` from committed source. Never author or revise content at deploy time.
-- Any static host works. Cloudflare Pages and Netlify read the generated `_redirects`; elsewhere, the HTML fallback pages redirect. Configure the host to serve `404.html` with status 404.
+- On [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/), deploy `dist/` with the [`cf` CLI](https://developers.cloudflare.com/cf/): run `npx sourcey build`, then `cf init .` (generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/)) and `cf deploy`, or deploy directly with `cf deploy ./dist`. Set `assets: { notFoundHandling: "404-page" }` in `cloudflare.config.ts` to serve `404.html` with status 404. For automated deploys, connect the repo via [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) or run `npx cf deploy ./dist` in CI with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` ([`cf` in CI](https://developers.cloudflare.com/cf/ci/)).
+- Any static host works. Cloudflare Workers, Cloudflare Pages and Netlify read the generated `_redirects`; elsewhere, the HTML fallback pages redirect. Configure the host to serve `404.html` with status 404.
 - In an Astro site, mount the docs with the integration instead of a prebuild step:
 
 ```ts
@@ -189,4 +190,4 @@ A line naming each reference's chosen shape is information, not a warning.
 | `broken-fragment` | A link to an anchor the target page lacks | Fix the link or the heading |
 | `anchor-unmatched` | An imported fragment alias names nothing | Remove the alias, or set `anchorUnmatched` deliberately |
 
-Reference: [configuration](https://github.com/sourcey/sourcey/blob/main/docs/configuration.md), [components](https://github.com/sourcey/sourcey/blob/main/docs/components.md), [migrating](https://github.com/sourcey/sourcey/blob/main/docs/migrating.md), [machine-readable exports](https://github.com/sourcey/sourcey/blob/main/docs/machine-readable.md).
+Reference: [configuration](https://github.com/sourcey/sourcey/blob/main/docs/configuration.md), [components](https://github.com/sourcey/sourcey/blob/main/docs/components.md), [deploying](https://github.com/sourcey/sourcey/blob/main/docs/deploying.md), [migrating](https://github.com/sourcey/sourcey/blob/main/docs/migrating.md), [machine-readable exports](https://github.com/sourcey/sourcey/blob/main/docs/machine-readable.md).

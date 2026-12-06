@@ -92,7 +92,7 @@ sourcey build
 sourcey build api.yaml -o dist/
 ```
 
-In CI, install the project's dependencies and run `npx sourcey build`; see [deploying](docs/deploying.md) for GitHub Pages, Netlify, Vercel and Cloudflare Pages.
+In CI, install the project's dependencies and run `npx sourcey build`; see [deploying](docs/deploying.md) for GitHub Pages, Cloudflare Workers, Cloudflare Pages, Netlify and Vercel.
 
 ### Astro integration
 
