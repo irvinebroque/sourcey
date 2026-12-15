@@ -7,7 +7,7 @@ Sourcey builds a static docs site from the source of your product: specs, code, 
 
 One config file, one build command. Developers get the browser site. Agents can fetch an individual guide, operation or schema as Markdown, follow `llms.txt`, or read the full export. Public API contracts and discovery manifests are configurable outputs from the same sources. The project keeps the source.
 
-Most documentation tools are either hosted platforms that own your content, or bloated frameworks that ship megabytes of JavaScript to render a paragraph. Sourcey does neither. It reads your specs, code, and markdown, then writes HTML files to a directory. The output is yours. Put it on GitHub Pages, Cloudflare Pages, Netlify, S3, your own server. No account required, no vendor to migrate away from later.
+Most documentation tools are either hosted platforms that own your content, or bloated frameworks that ship megabytes of JavaScript to render a paragraph. Sourcey does neither. It reads your specs, code, and markdown, then writes HTML files to a directory. The output is yours. Put it on GitHub Pages, Cloudflare Workers, Cloudflare Pages, Netlify, S3, your own server. No account required, no vendor to migrate away from later.
 
 ## What you get
 

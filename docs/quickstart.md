@@ -110,7 +110,7 @@ Sourcey: building documentation site
   Time:   0.8s
 ```
 
-`dist/` holds the whole site as static files, with no framework sent to the browser. Publish it on GitHub Pages, Netlify, Vercel, Cloudflare Pages, S3 or any static host; see [Deploying](./deploying.md).
+`dist/` holds the whole site as static files, with no framework sent to the browser. Publish it on GitHub Pages, Cloudflare Workers, Cloudflare Pages, Netlify, Vercel, S3 or any static host; see [Deploying](./deploying.md).
 
 :::tip
 Have an OpenAPI spec already? `sourcey build api.yaml` builds its reference with no config at all.
