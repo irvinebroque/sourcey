@@ -58,18 +58,18 @@ Set the repository's Pages source to GitHub Actions. A project site is served be
 
 ## Cloudflare Workers
 
-Deploy the built `dist/` folder as [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/) using the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf`, or run it with `npx cf`).
+Deploy the built `dist/` folder as [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/) using the [`cf` CLI](https://developers.cloudflare.com/cf/) (`npm install --global cf@latest`, or run it with `npx cf@latest`). Use a current Node.js LTS release.
 
-Build the site first so `cf` detects `dist/`, then initialize and deploy:
+Preview locally with `npx sourcey dev`. Build the site first so `cf` detects `dist/`, then initialize, sign in and deploy:
 
 ```bash
 npx sourcey build
 cf init .
-cf dev       # preview dist/ locally, including _redirects
-cf deploy
+cf auth login
+cf deploy ./dist
 ```
 
-`cf init .` detects the `dist/` output directory, adds `cf` as a dev dependency, and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) along with a `deploy` script in `package.json`. Because `cf deploy` uploads the existing `dist/` folder without running Sourcey, run `npx sourcey build` before each deploy (or set `"deploy": "sourcey build && cf deploy"` in `package.json`).
+`cf init .` detects the `dist/` output directory, adds `cf` as a dev dependency, and generates [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) along with a `deploy` script in `package.json`. Because `cf deploy ./dist` uploads the existing `dist/` folder without running Sourcey, run `npx sourcey build` before each deploy (or set `"deploy": "sourcey build && cf deploy ./dist"` in `package.json`).
 
 You can also deploy the built folder directly without running `cf init .`:
 
@@ -78,7 +78,7 @@ npx sourcey build
 cf deploy ./dist
 ```
 
-To serve Sourcey's `404.html` with a `404` status for missing routes, set `assets.notFoundHandling` in `cloudflare.config.ts` (applied by both `cf deploy` and `cf deploy ./dist`):
+To serve Sourcey's `404.html` with a `404` status for missing routes, set `assets.notFoundHandling` in `cloudflare.config.ts` (applied by `cf deploy ./dist`):
 
 ```ts title="cloudflare.config.ts"
 import { defineConfig } from "cf/config";
@@ -86,7 +86,7 @@ import { defineConfig } from "cf/config";
 export default defineConfig({
   worker: {
     name: "docs",
-    compatibilityDate: "2026-04-01",
+    compatibilityDate: "2026-12-08",
     assets: {
       notFoundHandling: "404-page",
     },
@@ -96,9 +96,9 @@ export default defineConfig({
 
 ### Git and CI
 
-Connect your repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) in the Cloudflare dashboard to build and deploy on every push with branch preview URLs. Set the build command to `npx sourcey build` and the deploy command to `npx cf deploy ./dist` (or `npx cf deploy` with `cloudflare.config.ts` committed).
+Connect your repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) in the Cloudflare dashboard to build and deploy on every push to the production branch. With the files from `cf init .` committed, set the build command to `npx sourcey build` and the deploy command to `npx cf deploy ./dist`. For branch previews, set the Preview command to `npx cf previews deploy ./dist`.
 
-To deploy from GitHub Actions instead, install `cf` as a dev dependency (added by `cf init .`) and store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets (see [`cf` in CI](https://developers.cloudflare.com/cf/ci/)):
+To deploy from GitHub Actions instead, commit `package.json` and `package-lock.json` with `cf` as a dev dependency (added by `cf init .`) and store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository secrets (see [`cf` in CI](https://developers.cloudflare.com/cf/ci/)):
 
 ```yaml
 name: Docs
